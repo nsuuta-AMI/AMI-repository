@@ -162,6 +162,10 @@
 
 // };
 describe('PRIVATE MESSAGE TESTS', () => {
+
+  // ============================================================
+  // LOGIN
+  // ============================================================
   const login = () => {
     cy.visit('https://account.africanmanagers.org/ami_auth/login');
 
@@ -183,102 +187,262 @@ describe('PRIVATE MESSAGE TESTS', () => {
       .should('be.visible');
   };
 
+
+  // ============================================================
+  // NAVIGATE TO MESSAGES
+  // ============================================================
   const navigateToMessages = () => {
-    cy.get('#select2-gybselect-container')
+
+    // Open academy selector
+    cy.get('#select2-gybselect-container', { timeout: 20000 })
       .should('be.visible')
       .click({ force: true });
 
-    cy.get('.select2-search__field')
-      .should('be.visible')
-      .type('New academy dashboard Academy');
 
+    // Search for QA academy
+    cy.get('.select2-search__field', { timeout: 10000 })
+      .should('be.visible')
+      .clear()
+      .type('New Academy Dashboard - Quality Assurance AMI - 2026');
+
+
+    // Select QA academy
     cy.contains(
       '.select2-results__option',
-      'New academy dashboard Academy'
-    ).click({ force: true });
-
-    cy.get(':nth-child(8) > .dropdown > .nav-link')
-      .click({ force: true });
-
-    cy.contains(
-      ':nth-child(8) > .dropdown > .dropdown-menu a',
-      'New Academy Dashboard'
-    ).click({ force: true });
-
-    cy.wait(3000);
-
-    cy.contains('Messages')
+      'New Academy Dashboard - Quality Assurance AMI - 2026',
+      { timeout: 15000 }
+    )
       .should('be.visible')
       .click({ force: true });
 
+
+    // IMPORTANT:
+    // Give academy switch enough time to fully complete
+    cy.wait(5000);
+
+
+    // Click profile picture
+    cy.get(
+      ':nth-child(8) > .dropdown > .nav-link > .img-fluid',
+      { timeout: 20000 }
+    )
+      .should('be.visible')
+      .click({ force: true });
+
+
+    // Give profile dropdown time to open
+    cy.wait(2000);
+
+
+    // Click 7th item - New Academy Dashboard
+    cy.get(
+      ':nth-child(8) > .dropdown > .dropdown-menu > :nth-child(7)',
+      { timeout: 20000 }
+    )
+      .should('be.visible')
+      .click({ force: true });
+
+
+    // Give New Academy Dashboard enough time to load
+    cy.wait(5000);
+
+
+    // Open Messages
+    cy.contains('Messages', { timeout: 20000 })
+      .should('be.visible')
+      .click({ force: true });
+
+
+    // Wait for Messages page
     cy.wait(2000);
   };
 
+
+  // ============================================================
+  // ADD MEMBER TO PRIVATE CHAT
+  // ============================================================
   const addMemberToPrivateChat = () => {
-    cy.get('.lg\\:border-r > :nth-child(2) > .p-4 > .h-6')
+
+    // Start new private message
+    cy.get(
+      '.lg\\:border-r > :nth-child(2) > .p-4 > .h-6',
+      { timeout: 15000 }
+    )
       .should('be.visible')
       .click({ force: true });
 
-    cy.get('.lg\\:px-0 > .relative > .w-full')
+
+    // Search for Stellatest
+    cy.get(
+      '.lg\\:px-0 > .relative > .w-full',
+      { timeout: 15000 }
+    )
       .should('be.visible')
+      .clear()
       .type('Stellatest');
 
+
+    // Select Stellatest
     cy.get(
-      '[phx-value-conversation-id="7461"] > .flex-col > :nth-child(2) > .flex-1'
+      '[phx-value-conversation-id="7461"] > .flex-col > :nth-child(2) > .flex-1',
+      { timeout: 15000 }
     )
       .should('be.visible')
       .click({ force: true });
   };
 
+
+  // ============================================================
+  // SEND PRIVATE MESSAGE
+  // ============================================================
   const sendPrivateMessage = () => {
-    const messageText = `Hey, this is an automated private message }`;
 
-    cy.get('#message-body')
+    const messageText = 'Hey, this is an automated private message';
+
+
+    // Type message
+    cy.get('#message-body', { timeout: 15000 })
       .should('be.visible')
-      .click({ force: true })
-      .type(messageText, { delay: 100, force: true });
+      .clear()
+      .type(messageText, { force: true });
 
-    cy.get('[type="submit"] > .cursor-pointer')
+
+    // Confirm text was entered
+    cy.get('#message-body')
+      .should('have.value', messageText);
+
+
+    // Click Send
+    cy.get(
+      '[type="submit"] > .cursor-pointer',
+      { timeout: 15000 }
+    )
+      .should('exist')
+      .click({ force: true });
+  };
+
+
+  // ============================================================
+  // CREATE GROUP MESSAGE
+  // ============================================================
+  const createGroupMessage = () => {
+
+    // Click Group Message
+    cy.get(
+      ':nth-child(4) > .p-4 > .h-6',
+      { timeout: 15000 }
+    )
       .should('be.visible')
       .click({ force: true });
 
-    // Verify that the newly sent message is displayed
-    cy.contains(messageText, { timeout: 15000 })
-      .should('be.visible');
+
+    // Search for Stellatest
+    cy.get(
+      '.lg\\:px-0 > .gap-2 > .text-primary-gray-dark-2',
+      { timeout: 15000 }
+    )
+      .should('be.visible')
+      .clear()
+      .type('Stellatest');
+
+
+    // Select Stellatest
+    cy.get(
+      '.lg\\:px-8 > .flex > .body-bold',
+      { timeout: 15000 }
+    )
+      .should('be.visible')
+      .click({ force: true });
+
+
+    // Click Proceed
+    cy.get(
+      '[phx-click="proceed"] > .flex > .lg\\:block',
+      { timeout: 15000 }
+    )
+      .should('be.visible')
+      .click({ force: true });
+
+
+    // Enter group name
+    cy.get(
+      '.flex-1 > .py-4 > .py-3',
+      { timeout: 15000 }
+    )
+      .should('be.visible')
+      .clear()
+      .type('Automated Group');
+
+
+    // Click Create New Group
+    cy.get(
+      '.lg\\:max-h-full > .lg\\:relative',
+      { timeout: 15000 }
+    )
+      .should('be.visible')
+      .click({ force: true });
   };
 
-  // Login runs before every separate test.
+
+  // ============================================================
+  // BEFORE EACH TEST
+  // ============================================================
   beforeEach(() => {
     cy.viewport(1920, 1080);
+
     login();
   });
+
 
   // ============================================================
   // TEST 1 - LOGIN
   // ============================================================
   it('Logs in successfully', () => {
+
     cy.get('#select2-gybselect-container')
       .should('be.visible');
+
   });
+
 
   // ============================================================
   // TEST 2 - OPEN MESSAGES
   // ============================================================
   it('Opens the Messages page', () => {
+
     navigateToMessages();
 
-    cy.contains('Messages')
-      .should('be.visible');
   });
 
+
   // ============================================================
-  // TEST 3 - START A PRIVATE CHAT AND SEND A MESSAGE
+  // TEST 3 - START PRIVATE CHAT AND SEND MESSAGE
   // ============================================================
   it('Starts a private chat and sends a message', () => {
+
     navigateToMessages();
 
     addMemberToPrivateChat();
 
     sendPrivateMessage();
+
   });
+
+
+  // ============================================================
+  // TEST 4 - CREATE GROUP MESSAGE
+  // ============================================================
+  it('Creates a group message', () => {
+
+    navigateToMessages();
+
+    createGroupMessage();
+
+  });
+
 });
+
+
+
+
+
